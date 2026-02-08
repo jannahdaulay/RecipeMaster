@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Login — RecipeMaster</title>
+  <link href="https://cdn.tailwindcss.com" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="text/javascript" src="/eel.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div style="max-width:420px;margin:40px auto;">
+      <div class="card">
+        <h2 class="text-xl font-semibold">Masuk</h2>
+        <div class="mt-3">
+          <input id="email" class="input" placeholder="Email" />
+        </div>
+        <div class="mt-3">
+          <input id="password" type="password" class="input" placeholder="Password" />
+        </div>
+        <div class="mt-4 flex gap-3">
+          <button class="btn" onclick="doLogin()">Masuk</button>
+          <a class="small" href="register.html">Daftar akun baru</a>
+        </div>
+        <div id="msg" class="small mt-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  async function doLogin(){
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const res = await eel.login_user(email, password)();
+    if(!res.ok){ document.getElementById('msg').innerText = res.error; return; }
+    // save token & user
+    localStorage.setItem('token', res.token);
+    localStorage.setItem('user', JSON.stringify(res.user));
+    if(res.user.role === 'admin'){
+      window.location = 'admin/dashboard.html';
+    } else {
+      window.location = 'index.html';
+    }
+  }
+  </script>
+</body>
+</html>

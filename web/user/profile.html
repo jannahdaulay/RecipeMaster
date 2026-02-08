@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Profil Saya - RecipeMaster</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <script type="text/javascript" src="/eel.js"></script>
+
+  <style>
+    .profile-container {
+      width: 100vw;
+      height: 100vh;
+      background: white;
+      position: relative;
+    }
+
+    .profile-header {
+      background: linear-gradient(135deg, #10b981, #059669);
+      padding: 40px 20px 30px;
+      text-align: center;
+      color: white;
+      position: relative;
+    }
+
+    .back-btn {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .back-btn:hover {
+      background: rgba(255,255,255,0.3);
+      transform: scale(1.1);
+    }
+
+    .logout-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .logout-btn:hover {
+      background: rgba(255,255,255,0.3);
+      transform: scale(1.1);
+    }
+
+    .profile-avatar-large {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      margin: 0 auto 20px;
+      position: relative;
+      border: 4px solid rgba(255,255,255,0.3);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .profile-avatar-large:hover {
+      border-color: rgba(255,255,255,0.6);
+    }
+
+    .profile-avatar-large img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+
+
+    .profile-name-large {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .profile-email-large {
+      font-size: 16px;
+      opacity: 0.9;
+    }
+
+    .profile-content {
+      padding: 0;
+    }
+
+    .profile-section {
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .profile-option {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      position: relative;
+    }
+
+    .profile-option:hover {
+      background-color: #f9fafb;
+    }
+
+    .profile-option i {
+      color: #6b7280;
+      font-size: 20px;
+      width: 24px;
+    }
+
+    .profile-option .option-text {
+      flex: 1;
+      font-size: 16px;
+      color: #1f2937;
+    }
+
+    .profile-option .option-arrow {
+      color: #9ca3af;
+      font-size: 14px;
+    }
+
+    .logout-option {
+      color: #dc2626;
+    }
+
+    .logout-option i {
+      color: #dc2626;
+    }
+
+    .favorites-section {
+      padding: 20px;
+    }
+
+    .favorites-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 16px;
+    }
+
+    .favorites-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+    }
+
+    .favorite-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .favorite-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .favorite-image {
+      height: 100px;
+      background: linear-gradient(45deg, #f3f4f6, #e5e7eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9ca3af;
+      font-size: 24px;
+    }
+
+    .favorite-content {
+      padding: 12px;
+    }
+
+    .favorite-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 4px;
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .favorite-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .rating {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #6b7280;
+    }
+
+    .empty-state i {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-state h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+      color: #374151;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="profile-container">
+    <!-- PROFILE HEADER -->
+    <div class="profile-header">
+      <button class="back-btn" onclick="window.location.href='../index.html'">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+
+      <button class="logout-btn" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+      </button>
+
+      <div class="profile-avatar-large" onclick="document.getElementById('avatarInput').click()">
+        <i class="fas fa-user"></i>
+        <div class="avatar-upload-overlay">
+          
+        </div>
+      </div>
+
+      <div class="profile-name-large" id="userName">Loading...</div>
+      <div class="profile-email-large" id="userEmail">Loading...</div>
+    </div>
+
+    <!-- PROFILE CONTENT -->
+    <div class="profile-content">
+      <!-- Favorites Section -->
+      <div class="favorites-section">
+        <div class="favorites-title">
+          <i class="fas fa-heart text-red-500 mr-2"></i>
+          Resep Favorit
+        </div>
+
+        <div id="favoritesContainer">
+          <!-- Favorites will be loaded here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for avatar upload -->
+  <!--<input type="file" id="avatarInput" accept="image/*" style="display: none;" onchange="uploadAvatar(event)"-->
+
+  <script>
+    // Load user profile and favorites
+    async function loadProfile() {
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      if (!user.id) {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      document.getElementById('userName').textContent = user.name;
+      document.getElementById('userEmail').textContent = user.email;
+
+      // Load profile image
+      await loadProfileImage();
+
+      // Load favorites
+      await loadFavorites();
+    }
+
+    async function loadProfileImage() {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      try {
+        const res = await eel.get_user_profile_image(token)();
+        if (res.ok) {
+          const avatarDiv = document.querySelector('.profile-avatar-large');
+          avatarDiv.innerHTML = `
+            <img src="${res.b64}" alt="Profile Picture">
+          `;
+        }
+      } catch (e) {
+        console.error('Error loading profile image:', e);
+      }
+    }
+
+    async function uploadAvatar(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert('Please login first');
+        return;
+      }
+
+      // Convert file to base64
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        const base64 = e.target.result;
+        try {
+          const res = await eel.update_user_profile_image(token, base64)();
+          if (res.ok) {
+            // Reload profile image
+            await loadProfileImage();
+            alert('Foto profil berhasil diperbarui!');
+          } else {
+            alert('Gagal memperbarui foto profil');
+          }
+        } catch (error) {
+          console.error('Upload error:', error);
+          alert('Error mengupload foto profil');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function loadFavorites() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      const res = await eel.get_favorites(token)();
+
+      if (res.ok && res.favorites && res.favorites.length > 0) {
+        const container = document.getElementById('favoritesContainer');
+
+        // Render cards
+        const cardsHtml = res.favorites.map(r => `
+          <div class="favorite-card" onclick="window.location.href='../detail.html?id=${r.id}'">
+            <div class="favorite-image">
+              <i class="fas fa-utensils"></i>
+            </div>
+            <div class="favorite-content">
+              <div class="favorite-title">${r.title}</div>
+              <div class="favorite-meta">
+                <div class="rating">
+                  <i class="fas fa-star text-yellow-400"></i>
+                  <span>${r.avg_rating ? r.avg_rating.toFixed(1) : 'N/A'}</span>
+                </div>
+                <div>
+                  <i class="fas fa-clock"></i>
+                  ${r.prep_time + r.cook_time}min
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        container.innerHTML = `<div class="favorites-grid">${cardsHtml}</div>`;
+
+        // Load images asynchronously
+        for (const r of res.favorites) {
+          if (r.image_path) {
+            try {
+              const imgres = await eel.get_image_data(r.image_path)();
+              if (imgres.ok) {
+                const card = container.querySelector(`[onclick*="detail.html?id=${r.id}"] .favorite-image`);
+                if (card) {
+                  card.innerHTML = `<img src="${imgres.b64}" style="width:100%;height:100%;object-fit:cover;" alt="${r.title}">`;
+                }
+              }
+            } catch (e) {
+              console.error('Error loading image for recipe', r.id, e);
+            }
+          }
+        }
+      } else {
+        document.getElementById('favoritesContainer').innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-heart-broken"></i>
+            <h3>Belum ada resep favorit</h3>
+            <p>Mulai jelajahi resep dan tambahkan ke favorit Anda</p>
+            <a href="../index.html" class="text-green-600 font-medium">Jelajahi Resep</a>
+          </div>
+        `;
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('user');
+      localStorage.removeItem('token');
+      window.location.href = '../login.html';
+    }
+
+    // Initialize
+    loadProfile();
+  </script>
+
+</body>
+</html>

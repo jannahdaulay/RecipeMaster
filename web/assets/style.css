@@ -1,0 +1,232 @@
+/* ==============================
+   GLOBAL STYLE — RECIPE APP UI
+   Mirip konsep UI modern pada gambar Dribbble
+   ============================== */
+
+/* Font & Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+}
+body {
+  background: #f6f9f3;
+  color: #111;
+  /* HAPUS FLEX AGAR KONTEN TIDAK KETARIK KE SAMPING */
+}
+
+/* Tombol Kembali */
+a.small {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+background: #e8f3d9;
+padding: 8px 14px;
+border-radius: 14px;
+font-size: 14px;
+font-weight: 600;
+color: #4a5934;
+text-decoration: none;
+transition: 0.25s;
+}
+
+
+a.small:hover {
+background: #d3e7bd;
+color: #2f3a22;
+}
+
+/* ==============================
+   SIDEBAR
+   ============================== */
+.sidebar {
+  width: 80px;
+  background: #ffffff;
+  padding: 25px 0;
+  border-radius: 0 30px 30px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 25px;
+  box-shadow: 4px 0 20px rgba(0,0,0,0.05);
+  position: fixed;
+  top: 0;
+  bottom: 0;
+}
+.sidebar img,
+.sidebar .icon {
+  width: 36px;
+  height: 36px;
+  padding: 10px;
+  border-radius: 50%;
+  background: #eef5e7;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.sidebar img:hover,
+.sidebar .icon:hover {
+  background: #d9edc7;
+}
+
+/* ==============================
+   CONTENT WRAPPER
+   ============================== */
+.content {
+  margin-left: 120px;
+  padding: 40px;
+  width: calc(100% - 120px);
+}
+
+/* ==============================
+   HEADER DASHBOARD
+   ============================== */
+h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.small {
+  font-size: 14px;
+  color: #777;
+}
+
+/* ==============================
+   CARD MODERN STYLE
+   ============================== */
+.card {
+  background: #fff;
+  padding: 22px;
+  border-radius: 26px;
+  margin-top: 18px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+/* ==============================
+   BUTTON STYLE
+   ============================== */
+.btn {
+  background: #9ad05d;
+  padding: 10px 18px;
+  border-radius: 16px;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: 0.3s;
+}
+.btn:hover {
+  background: #7abc41;
+}
+
+/* Delete button (red) */
+.btn-danger {
+  background: #ef4444 !important;
+}
+
+/* ==============================
+   INPUT & FORM STYLE
+   ============================== */
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid #dcdcdc;
+  margin-bottom: 15px;
+  background: #fafafa;
+}
+label {
+  font-weight: 600;
+  display: block;
+  margin-bottom: 6px;
+}
+button {
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: #9ad05d;
+  border: none;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+}
+button:hover {
+  background: #7abc41;
+}
+
+/* ==============================
+   LIST RESEP STYLE
+   ============================== */
+.recipe-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 18px;
+  background: #fff;
+  border-radius: 20px;
+  margin-top: 14px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+.recipe-item h3 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* ==============================
+   IMAGE PREVIEW
+   ============================== */
+img.preview {
+  width: 100%;
+  border-radius: 22px;
+  margin-top: 10px;
+}
+
+/* ==============================
+   GRID LAYOUT (inspirasi dari UI dribbble)
+   ============================== */
+.grid {
+  display: grid;
+  gap: 18px;
+}
+.grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.grid-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* ==============================
+   ADMIN TABLE (list user)
+   ============================== */
+.user-card {
+  background: #fff;
+  padding: 18px;
+  border-radius: 20px;
+  margin-top: 12px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+}
+.user-card strong {
+  font-size: 18px;
+}
+
+/* ==============================
+   RESPONSIVE
+   ============================== */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 70px;
+  }
+  .content {
+    margin-left: 90px;
+    padding: 20px;
+  }
+  .grid-3 {
+    grid-template-columns: repeat(1,1fr);
+  }
+}
+/* Center all forms */
+form, .card form {
+  margin: 0 auto !important;
+  max-width: 500px;
+  width: 100%;
+  display: block;
+}
+

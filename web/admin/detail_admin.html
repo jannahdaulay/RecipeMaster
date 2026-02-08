@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Detail Resep (Admin)</title>
+  <link href="https://cdn.tailwindcss.com" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script type="text/javascript" src="/eel.js"></script>
+
+  <style>
+    body {
+      background: #f0fdf4;
+      font-family: 'Inter', sans-serif;
+      color: #374151;
+      padding-bottom: 3rem;
+    }
+    .card {
+      background: white;
+      padding: 1.5rem 2rem;
+      border-radius: 1rem;
+      box-shadow: 0 10px 20px rgba(22,163,74,0.15);
+      border: 1px solid #d1ead7;
+    }
+    .btn {
+      background: #22c55e;
+      color: white;
+      padding: 0.6rem 1.25rem;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      transition: 0.3s;
+      display: inline-block;
+      text-align: center;
+    }
+    .btn:hover { background:#16a34a; transform:scale(1.05); }
+    .btn-red { background:#ef4444; }
+    .btn-red:hover { background:#dc2626; }
+    .btn-blue { background:#3b82f6; }
+    .btn-blue:hover { background:#2563eb; }
+  </style>
+
+</head>
+<body class="p-4">
+
+  <div class="max-w-5xl mx-auto">
+
+    <!-- Back -->
+    <div class="mb-4">
+      <a href="manage_recipes.html" class="small flex items-center gap-1">
+        <span class="text-xl">⬅</span> Kembali
+      </a>
+    </div>
+
+    <!-- CONTENT CARD -->
+    <div id="detailCard" class="card"></div>
+
+  </div>
+
+<script>
+async function loadDetail(){
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
+  if(!id){
+    document.getElementById('detailCard').innerHTML = 'Invalid recipe ID';
+    return;
+  }
+
+  const res = await eel.get_recipe_detail(Number(id))();
+  if(!res.ok){
+    document.getElementById('detailCard').innerHTML = 'Resep tidak ditemukan';
+    return;
+  }
+
+  const r = res.recipe;
+  const ings = res.ingredients || [];
+
+  let imgTag = '';
+  if(r.image_path){
+    const img = await eel.get_image_data(r.image_path)();
+    if(img.ok) imgTag = `<img src="${img.b64}" class="w-full h-72 object-cover rounded-lg shadow">`;
+  }
+
+  const html = `
+    <div class="grid lg:grid-cols-3 gap-8">
+
+      <div class="lg:col-span-2 space-y-5">
+        ${imgTag}
+
+        <h1 class="text-3xl font-bold text-green-700">${r.title}</h1>
+
+        <p class="text-gray-700">${r.short_description || ''}</p>
+
+        <div class="bg-green-50 px-4 py-3 rounded-lg border border-green-100 text-sm">
+          ⏱ Prep <strong>${r.prep_time||'-'}m</strong> • 
+          Cook <strong>${r.cook_time||'-'}m</strong> • 
+          Porsi <strong>${r.servings}</strong>
+        </div>
+
+        <hr>
+
+        <!-- VIDEO -->
+        ${r.video_url ? `
+          <h3 class="text-xl font-semibold text-green-700">Video</h3>
+          ${
+            r.video_url.includes("youtube") || r.video_url.includes("youtu.be")
+            ? `<iframe class="w-full h-72 rounded-lg shadow" 
+                  src="https://www.youtube.com/embed/${extractYouTubeID(r.video_url)}"
+                  frameborder="0" allowfullscreen></iframe>`
+            : `<a href="${r.video_url}" class="text-blue-600 underline" target="_blank">${r.video_url}</a>`
+          }
+        ` : ''}
+
+        <h3 class="text-xl font-semibold text-green-700 mt-4">Bahan</h3>
+        <ul class="list-disc ml-6 space-y-1">
+          ${ings.map(i=>`<li>${i.qty||''} ${i.unit||''} ${i.name}</li>`).join("")}
+        </ul>
+
+        <h3 class="text-xl font-semibold text-green-700 mt-4">Langkah</h3>
+        <ol class="list-decimal ml-6 space-y-2">
+          ${(r.steps_text||'').split('\n').map(s=>`<li>${s}</li>`).join('')}
+        </ol>
+
+      </div>
+
+      <!-- SIDEBAR ADMIN -->
+      <aside class="card space-y-4">
+        <h3 class="font-bold text-lg">Aksi Admin</h3>
+
+        <a href="edit_recipe.html?id=${r.id}" class="btn btn-blue w-full text-center">
+          Edit Resep
+        </a>
+
+        <button onclick="hapus(${r.id})" class="btn btn-red w-full">
+          Hapus Resep
+        </button>
+
+      </aside>
+
+    </div>
+  `;
+
+  document.getElementById('detailCard').innerHTML = html;
+}
+
+async function hapus(id){
+  if(!confirm("Yakin ingin menghapus resep ini?")) return;
+
+  const res = await eel.delete_recipe(Number(id))();
+  if(res.ok){
+    alert("Resep berhasil dihapus.");
+    window.location = "dashboard.html";
+  } else {
+    alert("Gagal menghapus.");
+  }
+}
+
+function extractYouTubeID(url){
+  try{
+    const u = new URL(url);
+    if(u.hostname == "youtu.be") return u.pathname.slice(1);
+    if(u.searchParams.get("v")) return u.searchParams.get("v");
+  }catch{}
+  return "";
+}
+
+loadDetail();
+</script>
+
+</body>
+</html>

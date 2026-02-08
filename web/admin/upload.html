@@ -1,0 +1,272 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Upload Resep</title>
+  <link href="https://cdn.tailwindcss.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="text/javascript" src="/eel.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+      background: #f6f9f3;
+    }
+    .admin-content {
+      flex: 1;
+      padding: 40px 50px;
+    }
+
+    .dashboard-sidebar {
+      width: auto;
+      min-width: fit-content;
+      background: #e3faf0;
+      color: white;
+      padding: 15px 10px;
+      transition: all 0.3s ease;
+      overflow: hidden;
+      height: 100vh;
+      position: fixed;
+    }
+    .dashboard-sidebar.expanded {
+      width: 220px;
+    }
+
+    .sidebar-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .toggle-btn { cursor: pointer; font-size: 20px; }
+
+    .sidebar-menu a { 
+      display: flex; align-items: center; gap: 10px; 
+      padding: 10px; margin-bottom: 5px; color: white; 
+      text-decoration: none; border-radius: 6px; 
+    }
+
+    .dashboard-sidebar:not(.expanded) span { display: none; }
+    .dashboard-sidebar i { font-size: 18px; }
+
+    .logout {
+      margin-top: 30px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar" class="dashboard-sidebar">
+    <div class="sidebar-header">
+      <i class="fas fa-bars toggle-btn" onclick="toggleSidebar()"></i>
+      <span class="title">Admin Panel</span>
+    </div>
+
+    <div class="sidebar-menu">
+      <a href="dashboard.html" class="menu-item">
+        <i class="fas fa-chart-line"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="manage_recipes.html" class="menu-item">
+        <i class="fas fa-utensils"></i>
+        <span>Kelola Resep</span>
+      </a>
+      <a href="manage_users.html" class="menu-item">
+        <i class="fas fa-users"></i>
+        <span>Kelola User</span>
+      </a>
+      <a href="upload.html" class="menu-item active">
+        <i class="fas fa-upload"></i>
+        <span>Upload Resep</span>
+      </a>
+    </div>
+
+    <a class="logout" onclick="logout()">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>Logout</span>
+    </a>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content-area">
+
+    <div class="mt-2.5">
+      <a href="../admin/manage_recipes.html" class="btn bg-gray-300 text-black">&larr; Kembali</a>
+    </div>
+
+    <div class="card mt-6">
+      <h2 class="text-xl font-semibold">Tambah Resep Baru</h2>
+      <form id="recipeForm" class="mt-4">
+
+        <!-- TITLE -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-2">Judul</label>
+          <input type="text" id="title" class="w-full p-2 border rounded" required>
+        </div>
+
+        <!-- SHORT DESCRIPTION -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-2">Deskripsi Singkat</label>
+          <textarea id="short_description" class="w-full p-2 border rounded" rows="3"></textarea>
+        </div>
+
+        <!-- CATEGORY -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-1">Kategori</label>
+          <select id="category" class="w-full p-2 border rounded">
+            <option value="">Pilih Kategori</option>
+            <option>Masakan Indonesia</option>
+            <option>Masakan Internasional</option>
+            <option>Dessert</option>
+            <option>Camilan</option>
+            <option>Sarapan</option>
+            <option>Makan Siang</option>
+            <option>Makan Malam</option>
+          </select>
+        </div>
+
+        <!-- CUISINE -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-1">Asal Masakan (Cuisine)</label>
+          <input type="text" id="cuisine" class="w-full p-2 border rounded">
+        </div>
+
+        <!-- DIFFICULTY -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-1">Tingkat Kesulitan</label>
+          <select id="difficulty" class="w-full p-2 border rounded">
+            <option value="">Pilih</option>
+            <option>Mudah</option>
+            <option>Menengah</option>
+            <option>Sulit</option>
+          </select>
+        </div>
+
+        <!-- PREP TIME -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-1">Waktu Persiapan (menit)</label>
+          <input type="number" id="prep_time" class="w-full p-2 border rounded">
+        </div>
+
+        <!-- COOK TIME -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-1">Waktu Memasak (menit)</label>
+          <input type="number" id="cook_time" class="w-full p-2 border rounded">
+        </div>
+
+        <!-- SERVINGS -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-1">Porsi</label>
+          <input type="number" id="servings" min="1" value="2" class="w-full p-2 border rounded">
+        </div>
+
+        <!-- INGREDIENTS -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-2">Bahan-bahan (1 per baris)</label>
+          <textarea id="ingredients" class="w-full p-2 border rounded" rows="5" required></textarea>
+        </div>
+
+        <!-- STEPS -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-2">Langkah-langkah</label>
+          <textarea id="instructions" class="w-full p-2 border rounded" rows="10" required></textarea>
+        </div>
+
+        <!-- VIDEO URL -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-1">Video URL (opsional)</label>
+          <input type="text" id="video_url" class="w-full p-2 border rounded">
+        </div>
+
+        <!-- IMAGE -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium mb-2">Gambar</label>
+          <input type="file" id="image" accept="image/*" class="w-full p-2 border rounded">
+        </div>
+
+        <button type="submit" class="btn">Simpan Resep</button>
+      </form>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+function logout(){
+  localStorage.clear();
+  window.location.href = "../login.html";
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById("sidebar");
+  sb.classList.toggle("expanded");
+  localStorage.setItem("sb-expanded", sb.classList.contains("expanded"));
+}
+
+function applySidebarState() {
+  const sb = document.getElementById("sidebar");
+  if (localStorage.getItem("sb-expanded") === "true") {
+    sb.classList.add("expanded");
+  }
+}
+applySidebarState();
+
+function toBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = error => reject(error);
+  });
+}
+
+document.getElementById('recipeForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const token = localStorage.getItem('token');
+
+  const data = {
+    title: document.getElementById('title').value,
+    short_description: document.getElementById('short_description').value,
+    category: document.getElementById('category').value,
+    cuisine: document.getElementById('cuisine').value,
+    difficulty: document.getElementById('difficulty').value,
+    prep_time: document.getElementById('prep_time').value,
+    cook_time: document.getElementById('cook_time').value,
+    servings: document.getElementById('servings').value,
+    ingredients_text: document.getElementById('ingredients').value,
+    steps_text: document.getElementById('instructions').value,
+    video_url: document.getElementById('video_url').value
+  };
+
+  let imageBase64 = null;
+  const imageFile = document.getElementById('image').files[0];
+  if (imageFile) {
+    try {
+      imageBase64 = await toBase64(imageFile);
+    } catch {
+      alert("Gagal mengonversi gambar");
+      return;
+    }
+  }
+
+  const res = await eel.create_recipe(token, data, imageBase64)();
+  if (res.ok) {
+    alert("Resep berhasil ditambahkan!");
+    window.location.href = "../admin/manage_recipes.html";
+  } else {
+    alert("Gagal menambahkan resep: " + res.error);
+  }
+});
+</script>
+
+</body>
+</html>

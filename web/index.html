@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>RecipeMaster — Home</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="text/javascript" src="/eel.js"></script>
+</head>
+<body class="bg-gray-50">
+
+  <!-- KONTEN -->
+  <div class="p-2">
+    <div class="min-h-screen p-6">
+      <div class="container">
+
+        <header class="header flex justify-between items-center">
+          <div class="flex items-center gap-4">
+            <div id="uploadBtn" style="display:none;">
+              <button class="btn" onclick="goUpload()">Upload Resep</button>
+            </div>
+            <button class="w-12 h-12 rounded-full hover:ring-2 ring-green-300 overflow-hidden bg-gray-200 flex items-center justify-center" onclick="window.location.href='user/profile.html'">
+              <img src="img/profil.jpg" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none'">
+              <i class="fas fa-user text-gray-500 text-lg" style="display:none;" id="defaultProfileIcon"></i>
+            </button>
+          </div>
+        </header>
+
+        <div class="card mt-4">
+          <div class="flex gap-3">
+            <input id="q" class="input" placeholder="Cari resep atau bahan...">
+            <select id="cat" class="input w-48">
+              <option value="">Semua Kategori</option>
+              <option>Masakan Indonesia</option>
+              <option>Masakan Internasional</option>
+              <option>Dessert</option>
+              <option>Camilan</option>
+              <option>Sarapan</option>
+              <option>Makan Siang</option>
+              <option>Makan Malam</option>
+            </select>
+            <button onclick="search()" class="btn">Cari</button>
+          </div>
+        </div>
+
+        <div id="grid" class="grid mt-6 gap-6" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));"></div>
+        <div id="empty" class="small mt-6" style="display:none">Tidak ada resep ditemukan.</div>
+
+
+        <!-- Footer -->
+         <footer class="bg-#1e2e49 text-white text-center pb-5">
+          <p>Created with <i class="bi bi-house-heart-fill text-danger"></i> by <a href="https://www.instagram.com/njannah.d/" class="text-white fw-bold">Nurjannah Dly</a></p>
+        </footer>
+        <!-- Akhir Footer -->
+
+      </div>
+    </div>
+  </div>
+  <script src="assets/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Dashboard Admin</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/eel.js"></script>
+  <style>
+    /* ===== SIDEBAR UTAMA ===== */
+.dashboard-sidebar, .sidebar {
+  width: auto;
+  min-width: fit-content;
+  background: #e3faf0;
+  color: white;
+  padding: 15px 10px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  height: 100vh;
+  position: fixed;
+}
+
+/* Saat expanded */
+.dashboard-sidebar.expanded,
+.sidebar.expanded {
+  width: 220px;
+}
+
+/* Header sidebar */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.toggle-btn {
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.sidebar-menu a,
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  margin-bottom: 5px;
+  color: white;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.sidebar-menu a:hover,
+.menu-item:hover {
+  background: rgba(255,255,255,0.15);
+}
+
+/* Hilangkan tulisan saat collapsed */
+.dashboard-sidebar:not(.expanded) span,
+.sidebar:not(.expanded) span {
+  display: none;
+}
+
+/* ICON selalu tampil */
+.dashboard-sidebar i,
+.sidebar i {
+  font-size: 18px;
+}
+
+/* Logout */
+.logout {
+  margin-top: 30px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  cursor: pointer;
+}
+  </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar" class="dashboard-sidebar">
+    <div class="sidebar-header">
+      <i class="fas fa-bars toggle-btn" onclick="toggleSidebar()"></i>
+      <span class="title">Admin Panel</span>
+    </div>
+
+    <div class="sidebar-menu">
+      <a href="dashboard.html" class="menu-item active">
+        <i class="fas fa-chart-line"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="manage_recipes.html" class="menu-item">
+        <i class="fas fa-utensils"></i>
+        <span>Kelola Resep</span>
+      </a>
+      <a href="manage_users.html" class="menu-item">
+        <i class="fas fa-users"></i>
+        <span>Kelola User</span>
+      </a>
+      <a href="upload.html" class="menu-item">
+        <i class="fas fa-upload"></i>
+        <span>Upload Resep</span>
+      </a>
+    </div>
+
+    <a class="logout" onclick="logout()">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>Logout</span>
+    </a>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="dashboard-main">
+
+    <div class="welcome-section">
+      <h1>Selamat Datang Admin!</h1>
+      <p>Berikut statistik aplikasi dan daftar resep terbaru.</p>
+    </div>
+
+    <!-- ======================================================
+                STATISTIK CARD
+    ======================================================= -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Total Resep</h3>
+        <p id="stat_recipes">0</p>
+      </div>
+
+      <div class="stat-card">
+        <h3>Total Pengguna</h3>
+        <p id="stat_users">0</p>
+      </div>
+
+      <div class="stat-card">
+        <h3>Total Artikel</h3>
+        <p id="stat_posts">0</p>
+      </div>
+    </div>
+
+    <!-- ======================================================
+                GRAFIK STATISTIK
+    ======================================================= -->
+    <div class="chart-section">
+      <h2>Statistik Resep per Kategori</h2>
+      <div class="max-w-md mx-auto">
+        <canvas id="categoryChart" width="400" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- ======================================================
+                LIST RESEP (EDIT + HAPUS)
+    ======================================================= -->
+    <div class="recipes-section">
+      <h2>Resep Terbaru</h2>
+      <div id="recipes" class="recipes-grid"></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+function logout(){
+  localStorage.clear();
+  window.location.href = "../login.html";
+}
+
+// =============== SIDEBAR STATE ===============
+function toggleSidebar() {
+  const sb = document.getElementById("sidebar");
+  sb.classList.toggle("expanded");
+  localStorage.setItem("sb-expanded", sb.classList.contains("expanded"));
+}
+
+function applySidebarState() {
+  const sb = document.getElementById("sidebar");
+  if (localStorage.getItem("sb-expanded") === "true") {
+    sb.classList.add("expanded");
+  }
+}
+
+applySidebarState();
+
+
+// ======================================================
+//    LOAD SEMUA DATA STATISTIK + GRAFIK + RESEP
+// ======================================================
+async function loadDashboard() {
+  // LIST RECIPES
+  const res = await eel.list_recipes(null, {}, 10)(); // Limit to 10 for sidebar
+  const rcp = res.recipes || [];
+
+  document.getElementById("stat_recipes").innerText = rcp.length;
+
+  const wrap = document.getElementById("recipes");
+
+  wrap.innerHTML = rcp.map(r => `
+    <div class="recipe-admin-card" data-id="${r.id}">
+      <div class="recipe-content">
+        <div class="recipe-img">Loading...</div>
+        <div class="recipe-info">
+          <h3>${r.title}</h3>
+          <div class="small">${r.short_description || "Deskripsi tidak tersedia"}</div>
+        </div>
+      </div>
+      <div class="recipe-actions">
+        <a class="btn-edit" href="edit_recipe.html?id=${r.id}">
+          <i class="fas fa-edit"></i>
+          Edit
+        </a>
+        <button class="btn-danger" onclick="del(${r.id})">
+          <i class="fas fa-trash"></i>
+          Hapus
+        </button>
+      </div>
+    </div>
+  `).join('');
+
+  // Load images
+  for(const r of rcp){
+    if(r.image_path){
+      try{
+        const imgres = await eel.get_image_data(r.image_path)();
+        if(imgres.ok){
+          const card = wrap.querySelector(`[data-id="${r.id}"] .recipe-img`);
+          if(card){
+            card.innerHTML = `<img src="${imgres.b64}" style="width:100%;height:100%;object-fit:cover;border-radius:4px;" alt="${r.title}">`;
+          }
+        }
+      } catch(e){
+        console.error('Error loading image for recipe', r.id, e);
+      }
+    }
+  }
+
+  // TOTAL USERS
+  const usr = await eel.list_users(localStorage.getItem("token"))();
+  document.getElementById("stat_users").innerText = usr.ok ? usr.users.length : 0;
+
+  // TOTAL POSTS
+  document.getElementById("stat_posts").innerText = 8;
+
+  // CHART
+  const kategori = {};
+  rcp.forEach(r => {
+    const k = r.category || "Tanpa Kategori";
+    kategori[k] = (kategori[k] || 0) + 1;
+  });
+
+  const ctx = document.getElementById("categoryChart").getContext('2d');
+  new Chart(ctx, {
+    type: "doughnut",
+    data: {
+      labels: Object.keys(kategori),
+      datasets: [{
+        data: Object.values(kategori),
+        backgroundColor: [
+          '#10b981', '#059669', '#047857', '#065f46', '#064e3b',
+          '#ef4444', '#dc2626', '#b91c1c', '#991b1b', '#7f1d1d'
+        ],
+        borderWidth: 0,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            padding: 20,
+            usePointStyle: true,
+          }
+        }
+      }
+    }
+  });
+}
+
+// ======================================================
+//          HAPUS RESEP
+// ======================================================
+async function del(id){
+  if(!confirm("Yakin ingin menghapus resep ini?")) return;
+
+  const token = localStorage.getItem("token");
+  const res = await eel.delete_recipe(token, id)();
+
+  if(res.ok){
+    alert("Resep berhasil dihapus!");
+    // Remove the recipe card from DOM
+    const card = document.querySelector(`[data-id="${id}"]`);
+    if(card) card.remove();
+    // Update total recipes count
+    const statRecipes = document.getElementById("stat_recipes");
+    let count = parseInt(statRecipes.innerText) - 1;
+    statRecipes.innerText = count;
+    // Optionally reload chart if needed, but for simplicity, skip
+  } else {
+    alert("Gagal menghapus!");
+  }
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>

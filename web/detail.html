@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Detail Resep</title>
+  <link href="https://cdn.tailwindcss.com" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="text/javascript" src="/eel.js"></script>
+
+  <style>
+    body {
+      background: #f0fdf4;
+      font-family: 'Inter', sans-serif;
+      color: #374151; /* Tailwind gray-700 */
+      line-height: 1.6;
+      padding-bottom: 3rem;
+    }
+    .card {
+      background: white;
+      padding: 1.5rem 2rem;
+      border-radius: 1rem;
+      box-shadow: 0 10px 20px rgba(22, 163, 74, 0.15);
+      border: 1px solid #d1ead7;
+      transition: box-shadow 0.3s ease;
+    }
+    .card:hover {
+      box-shadow: 0 15px 25px rgba(22, 163, 74, 0.25);
+    }
+    .btn {
+      background: #22c55e; /* Tailwind green-500 */
+      color: white;
+      padding: 0.5rem 1.25rem;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      box-shadow: 0 4px 8px rgba(34, 197, 94, 0.3);
+      display: inline-block;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .btn:hover {
+      background: #16a34a; /* Tailwind green-700 */
+      transform: scale(1.05);
+      box-shadow: 0 6px 12px rgba(22, 163, 74, 0.5);
+    }
+    .btn:focus-visible {
+      outline: 3px solid #4ade80; /* Tailwind green-400 */
+      outline-offset: 2px;
+    }
+    .input {
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.75rem;
+      border: 1.5px solid #bbf7d0; /* Tailwind green-200 */
+      width: 100%;
+      outline-offset: 2px;
+      outline-color: transparent;
+      transition: border-color 0.3s ease;
+      font-size: 1rem;
+      color: #166534;  /* Tailwind green-800 */
+      font-weight: 500;
+    }
+    .input:focus {
+      border-color: #22c55e; /* Tailwind green-500 */
+      outline-color: #a7f3d0; /* Tailwind green-100 */
+      box-shadow: 0 0 6px #bbf7d0cc;
+    }
+    .small {
+      font-size: 0.875rem;
+      color: #4b5563; /* Tailwind gray-600 */
+    }
+    a.small {
+      color: #16a34a; /* Tailwind green-700 */
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+    a.small:hover {
+      color: #15803d; /* Tailwind green-800 */
+      text-decoration: underline;
+    }
+    hr {
+      border-color: #d1ead7;
+      margin-top: 1rem;
+      margin-bottom: 1rem;
+    }
+    h1, h3, h4 {
+      font-family: 'Montserrat', sans-serif;
+      color: #166534; /* Tailwind green-800 */
+      letter-spacing: 0.02em;
+    }
+    h1 {
+      font-size: 2.25rem;
+      font-weight: 700;
+      margin-top: 1rem;
+      margin-bottom: 0.75rem;
+    }
+    h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+    h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+    
+  </style>
+
+</head>
+<body class="p-4">
+
+  <div class="max-w-5xl mx-auto">
+
+    <!-- Back -->
+    <div class="mb-4">
+      <a href="index.html" class="small flex items-center gap-1">
+        <span class="text-xl">⬅</span> Kembali
+      </a>
+    </div>
+
+    <!-- Main Card -->
+    <div id="detailCard" class="card"></div>
+
+  </div>
+
+  <script>
+  async function loadDetail(){
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    if(!id){ document.getElementById('detailCard').innerHTML = 'Invalid id'; return; }
+
+    const res = await eel.get_recipe_detail(Number(id))();
+    if(!res.ok){ document.getElementById('detailCard').innerHTML = 'Resep tidak ditemukan'; return; }
+
+    const r = res.recipe;
+    const ings = res.ingredients || [];
+    const reviews = res.reviews || [];
+
+    let imgTag = '';
+    if(r.image_path){
+      const imgres = await eel.get_image_data(r.image_path)();
+      if(imgres.ok) imgTag = `<img src="${imgres.b64}" class="w-full h-72 object-cover rounded-lg shadow-md">`;
+    }
+
+    let html = `
+      <div class="grid lg:grid-cols-3 gap-8">
+
+        <!-- Left content -->
+        <div class="lg:col-span-2 space-y-5">
+
+          ${imgTag}
+
+          <h1 class="text-3xl font-bold text-green-700">${r.title}</h1>
+
+          <p class="text-gray-600">${r.short_description || ''}</p>
+
+          <div class="small bg-green-50 px-4 py-3 rounded-lg border border-green-100">
+            ⏱ Prep <strong>${r.prep_time||'-'}m</strong> • Cook <strong>${r.cook_time||'-'}m</strong> • Porsi <strong>${r.servings}</strong>
+          </div>
+
+          <hr>
+
+          <!-- Video -->
+${r.video_url ? `
+  <h3 class="text-xl font-semibold text-green-700 mt-4">Video</h3>
+
+  ${r.video_url.includes("youtube") || r.video_url.includes("youtu.be") 
+    ? `
+      <iframe class="w-full h-72 rounded-lg shadow"
+        src="https://www.youtube.com/embed/${extractYouTubeID(r.video_url)}"
+        frameborder="0" allowfullscreen>
+      </iframe>
+    `
+    : `
+      <a href="${r.video_url}" target="_blank" class="text-blue-600 underline">
+        ${r.video_url}
+      </a>
+    `
+  }
+` : '' }
+
+
+          <!-- Ingredients -->
+          <h3 class="text-xl font-semibold text-green-700">Bahan</h3>
+          <ul id="ingredientsList" class="list-disc ml-6 space-y-1">
+            ${ings.map(i=>`<li>${(i.qty||'')} ${i.unit||''} ${i.name}</li>`).join("")}
+          </ul>
+
+          <!-- Steps -->
+          <h3 class="text-xl font-semibold text-green-700 mt-4">Langkah</h3>
+          <ol class="list-decimal ml-6 space-y-2">
+            ${(r.steps_text||'').split('\n').map(s=>`<li>${s}</li>`).join('')}
+          </ol>
+
+          <!-- Reviews -->
+          <h3 class="text-xl font-semibold text-green-700 mt-4">Ulasan</h3>
+          <div id="reviews" class="space-y-3">
+            ${reviews.map(rv=>`
+              <div class="card small">
+                <strong>${rv.user_name||'Anon'}</strong> — ${rv.rating} ★
+                <div>${rv.comment||''}</div>
+              </div>`).join('')}
+          </div>
+
+          <!-- Add review -->
+          <div class="mt-4 space-y-3">
+  <div class="grid grid-cols-3 gap-3">
+
+    <!-- Rating kecil -->
+    <input id="rating" 
+      type="number" min="1" max="5" value="5" 
+      class="input w-full text-center">
+
+    <!-- Komentar -->
+    <input id="comment" 
+      placeholder="Komentar..." 
+      class="input col-span-2">
+  </div>
+  <!-- Tombol lebih kecil & rapi -->
+  <button class="btn w-32" onclick="submitReview(${r.id})">Kirim</button>
+</div>
+
+
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="card space-y-4">
+
+          <div class="font-semibold">Atur porsi</div>
+
+          <input id="newServings" type="number" class="input" value="${r.servings || 2}" min="1" />
+
+          <button class="btn w-full" onclick="adjustPortions(${r.id})">Sesuaikan bahan</button>
+
+          <button class="btn w-full" onclick="addToShopping(${r.id})" style="background:#f59e0b">
+            Tambah ke daftar belanja
+          </button>
+
+          <button class="btn w-full" onclick="saveFavorite(${r.id})" style="background:#06b6d4">
+            Simpan favorit
+          </button>
+
+          <h4 class="font-semibold mt-3">Rekomendasi</h4>
+          <div id="recs" class="small space-y-2"></div>
+
+        </aside>
+
+      </div>
+    `;
+
+    document.getElementById('detailCard').innerHTML = html;
+
+    const recs = res.recommendations || [];
+    document.getElementById('recs').innerHTML = recs
+      .map(x=>`
+        <div>
+          <a href="detail.html?id=${x.id}" class="text-green-700 hover:underline">${x.title}</a>
+          <div class="small">${x.reason}</div>
+        </div>`
+      ).join('');
+  }
+
+  async function submitReview(id){
+    const token = localStorage.getItem('token');
+    const rating = document.getElementById('rating').value;
+    const comment = document.getElementById('comment').value;
+
+    if(!token){
+      alert('Login untuk memberi ulasan');
+      window.location='login.html';
+      return;
+    }
+
+    const res = await eel.add_review(token, Number(id), Number(rating), comment)();
+    if(res.ok){ alert('Terima kasih!'); loadDetail(); }
+    else alert('Gagal');
+  }
+
+  async function adjustPortions(id){
+    const newS = Number(document.getElementById('newServings').value || 2);
+    const res = await eel.scale_recipe_ingredients(Number(id), newS)();
+    if(res.ok){
+      document.getElementById('ingredientsList').innerHTML =
+        res.ingredients.map(i=>`<li>${i.qty||''} ${i.unit||''} ${i.name}</li>`).join('');
+    }
+  }
+
+  async function addToShopping(id){
+    const lis = Array.from(document.querySelectorAll('#ingredientsList li')).map(li=>li.innerText).join('\n');
+    localStorage.setItem('shopping_items', lis);
+    window.open('shopping_list.html', '_blank');
+  }
+
+  async function saveFavorite(id){
+    const token = localStorage.getItem('token');
+    if(!token){ alert('Login dulu'); window.location='login.html'; return; }
+    const res = await eel.add_favorite(token, Number(id))();
+    if(res.ok) alert('Disimpan ke favorit'); else alert('Gagal');
+  }
+
+  loadDetail();
+
+  function extractYouTubeID(url){
+  try {
+    const u = new URL(url);
+    if(u.hostname === "youtu.be") return u.pathname.slice(1);
+    if(u.searchParams.get("v")) return u.searchParams.get("v");
+  } catch {}
+  return "";
+}
+
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Favorit Saya</title>
+  <link href="https://cdn.tailwindcss.com" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="text/javascript" src="/eel.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="card mt-6">
+      <h2 class="text-xl font-semibold">Favorit Saya</h2>
+      <div id="favList" class="grid gap-4 mt-4" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));"></div>
+    </div>
+  </div>
+
+  <script>
+  async function loadFavs(){
+    const token = localStorage.getItem('token');
+    if(!token){ alert('Login dulu'); window.location='login.html'; return; }
+    const res = await eel.get_favorites(token)();
+    if(!res.ok){ alert('Error: '+res.error); return; }
+    const box = document.getElementById('favList');
+    box.innerHTML = res.favorites.map(r=>`
+      <div class="card">
+        ${r.image_path? `<img src="${r.image_path}" style="height:140px;width:100%;object-fit:cover;border-radius:6px">` : ''}
+        <h3 class="font-semibold mt-2">${r.title}</h3>
+        <div class="small">${r.short_description || ''}</div>
+        <div class="mt-2"><a class="btn" href="detail.html?id=${r.id}">Lihat</a></div>
+      </div>
+    `).join('');
+  }
+  loadFavs();
+  </script>
+</body>
+</html>

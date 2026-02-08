@@ -1,0 +1,289 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Edit Resep</title>
+  <link href="https://cdn.tailwindcss.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="text/javascript" src="/eel.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+      background: #f6f9f3;
+    }
+    .admin-content {
+      flex: 1;
+      padding: 40px 50px;
+    }
+
+    /* ===== SIDEBAR UTAMA ===== */
+.dashboard-sidebar, .sidebar {
+  width: auto;
+  min-width: fit-content;
+  background: #e3faf0;
+  color: white;
+  padding: 15px 10px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  height: 100vh;
+  position: fixed;
+}
+
+/* Saat expanded */
+.dashboard-sidebar.expanded,
+.sidebar.expanded {
+  width: 220px;
+}
+
+/* Header sidebar */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.toggle-btn {
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.sidebar-menu a,
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  margin-bottom: 5px;
+  color: white;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.sidebar-menu a:hover,
+.menu-item:hover {
+  background: rgba(255,255,255,0.15);
+}
+
+/* Hilangkan tulisan saat collapsed */
+.dashboard-sidebar:not(.expanded) span,
+.sidebar:not(.expanded) span {
+  display: none;
+}
+
+/* ICON selalu tampil */
+.dashboard-sidebar i,
+.sidebar i {
+  font-size: 18px;
+}
+
+/* Logout */
+.logout {
+  margin-top: 30px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  cursor: pointer;
+}
+  </style>
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar" class="dashboard-sidebar">
+    <div class="sidebar-header">
+      <i class="fas fa-bars toggle-btn" onclick="toggleSidebar()"></i>
+      <span class="title">Admin Panel</span>
+    </div>
+
+    <div class="sidebar-menu">
+      <a href="dashboard.html" class="menu-item active">
+        <i class="fas fa-chart-line"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="manage_recipes.html" class="menu-item">
+        <i class="fas fa-utensils"></i>
+        <span>Kelola Resep</span>
+      </a>
+      <a href="manage_users.html" class="menu-item">
+        <i class="fas fa-users"></i>
+        <span>Kelola User</span>
+      </a>
+      <a href="upload.html" class="menu-item">
+        <i class="fas fa-upload"></i>
+        <span>Upload Resep</span>
+      </a>
+    </div>
+
+    <a class="logout" onclick="logout()">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>Logout</span>
+    </a>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="admin-content">
+
+    <a href="manage_recipes.html" class="bg-gray-300 px-4 py-2 rounded">← Kembali</a>
+
+    <div class="bg-white p-6 rounded shadow mt-6">
+      <h2 class="text-xl font-bold mb-4">Edit Resep</h2>
+
+      <form id="recipeForm" enctype="multipart/form-data">
+
+        <div class="mb-4">
+          <label class="block mb-1">Judul</label>
+          <input id="title" class="w-full border p-2 rounded" required>
+        </div>
+
+        <div class="mb-4">
+          <label class="block mb-1">Deskripsi Singkat</label>
+          <textarea id="short_description" class="w-full border p-2 rounded"></textarea>
+        </div>
+
+        <div class="mb-4">
+          <label class="block mb-1">Kategori</label>
+          <input id="category" class="w-full border p-2 rounded">
+        </div>
+
+        <div class="mb-4">
+          <label class="block mb-1">Bahan-bahan</label>
+          <textarea id="ingredients" class="w-full border p-2 rounded" rows="6" required></textarea>
+        </div>
+
+        <div class="mb-4">
+          <label class="block mb-1">Langkah-langkah</label>
+          <textarea id="instructions" class="w-full border p-2 rounded" rows="8" required></textarea>
+        </div>
+
+        <div class="mb-4">
+          <label class="block mb-1">Ganti Gambar (opsional)</label>
+          <input type="file" id="image" accept="image/*">
+        </div>
+
+        <div class="mb-4">
+          <label class="block mb-1">Preview Gambar</label>
+          <img id="imagePreview" class="w-40 border rounded mt-2">
+        </div>
+
+        <button class="bg-green-600 text-white px-6 py-2 rounded">
+          Update Resep
+        </button>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+// =============== SIDEBAR STATE ===============
+function toggleSidebar() {
+  const sb = document.getElementById("sidebar");
+  sb.classList.toggle("expanded");
+  localStorage.setItem("sb-expanded", sb.classList.contains("expanded"));
+}
+
+function applySidebarState() {
+  const sb = document.getElementById("sidebar");
+  if (localStorage.getItem("sb-expanded") === "true") {
+    sb.classList.add("expanded");
+  }
+}
+
+applySidebarState();
+
+/* ================= GET ID ================= */
+const recipeId = new URLSearchParams(window.location.search).get("id")
+
+/* ================= LOAD RECIPE ================= */
+async function loadRecipe(){
+  const res = await eel.get_recipe_detail(recipeId)()
+  if(!res || !res.ok){
+    alert("Resep tidak ditemukan")
+    return
+  }
+
+  const r = res.recipe || {}
+
+  title.value = r.title || ""
+  short_description.value = r.short_description || ""
+  category.value = r.category || ""
+  instructions.value = r.steps_text || ""
+
+  /* ====== FIX BAHAN-BAHAN (TIDAK TERHAPUS) ====== */
+  if (res.ingredients && Array.isArray(res.ingredients)) {
+    ingredients.value = res.ingredients
+      .map(i => `${i.quantity ? i.quantity + " " : ""}${i.name}`)
+      .join("\n")
+  } else if (r.ingredients_text) {
+    ingredients.value = r.ingredients_text
+  } else {
+    ingredients.value = ""
+  }
+
+  /* ====== GAMBAR ====== */
+  if (r.image_path) {
+    const img = await eel.get_image_data(r.image_path)()
+    if (img && img.ok) {
+      imagePreview.src = img.b64
+    }
+  }
+}
+loadRecipe()
+
+/* ================= PREVIEW GAMBAR ================= */
+image.addEventListener("change", () => {
+  const file = image.files[0]
+  if (!file) return
+
+  const reader = new FileReader()
+  reader.onload = e => imagePreview.src = e.target.result
+  reader.readAsDataURL(file)
+})
+
+/* ================= SUBMIT ================= */
+recipeForm.addEventListener("submit", async e => {
+  e.preventDefault()
+
+  const data = {
+    title: title.value,
+    short_description: short_description.value,
+    category: category.value,
+    ingredients_text: ingredients.value,
+    steps_text: instructions.value,
+    video_url: ""
+  }
+
+  let imageBase64 = null
+  if (image.files[0]) {
+    imageBase64 = await new Promise(resolve => {
+      const r = new FileReader()
+      r.onload = () => resolve(r.result)
+      r.readAsDataURL(image.files[0])
+    })
+  }
+
+  const token = localStorage.getItem("token")
+
+  const result = await eel.edit_recipe(token, recipeId, data, imageBase64)()
+
+  if (result.ok) {
+    alert("Resep berhasil diperbarui")
+    location.href = "manage_recipes.html"
+  } else {
+    alert(result.message || "Gagal update resep")
+  }
+})
+</script>
+
+</body>
+</html>
